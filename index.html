@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAME HUB</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090710;color:white;
+ font-family:Arial,sans-serif;
+ padding:25px 16px;
+}
+.app{max-width:430px;margin:auto}
+h1{text-align:center;color:#bd7aff;
+ text-shadow:0 0 20px #9b42ff}
+.sub{text-align:center;color:#aaa}
+.card{
+ background:#191326;border:1px solid #7139a5;
+ border-radius:18px;padding:20px;margin:15px 0;
+ box-shadow:0 0 18px #52208033;
+}
+button{
+ width:100%;padding:16px;margin:6px 0;
+ border:1px solid #a65bff;border-radius:12px;
+ background:#281642;color:white;font-size:16px;
+}
+button:active{background:#7139a5}
+#result{color:#d8b5ff;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>⚡ GAME HUB</h1>
+<p class="sub">YOUR WORLD OF MINI GAMES</p>
+
+<div class="card">
+<h2>🎮 Главное меню</h2>
+<p id="points">⭐ Очки: 0</p>
+<button onclick="quiz()">🧠 Викторина</button>
+<button onclick="guess()">🔢 Угадай число</button>
+<button onclick="reaction()">⚡ Проверка реакции</button>
+<button onclick="profile()">👤 Мой профиль</button>
+</div>
+
+<div class="card">
+<h2 id="game">Добро пожаловать!</h2>
+<div id="content">Выбери игру выше 👆</div>
+<p id="result"></p>
+<button onclick="home()">🏠 Главное меню</button>
+</div>
+</div>
+
+<script>
+let points=0;
+let secret=0;
+let started=0;
+
+function update(){
+ document.getElementById("points").textContent="⭐ Очки: "+points;
+}
+function quiz(){
+ document.getElementById("game").textContent="🧠 Викторина";
+ document.getElementById("content").innerHTML=
+ "Какая планета известна как Красная планета?"+
+ ["Марс","Венера","Юпитер"].map((x,i)=>
+ `<button onclick="answer(${i})">${x}</button>`).join("");
+ document.getElementById("result").textContent="";
+}
+function answer(n){
+ if(n===0){points+=10;show("Правильно! +10 XP 🎉")}
+ else{show("Неверно! Правильный ответ — Марс.")}
+}
+function guess(){
+ secret=Math.floor(Math.random()*5)+1;
+ document.getElementById("game").textContent="🔢 Угадай число";
+ document.getElementById("content").innerHTML=
+ "Я загадал число от 1 до 5."+
+ "<input id='num' type='number' min='1' max='5' style='width:100%;padding:15px;margin-top:12px;border-radius:10px'>"+
+ "<button onclick='check()'>Проверить</button>";
+ document.getElementById("result").textContent="";
+}
+function check(){
+ let n=Number(document.getElementById("num").value);
+ if(!Number.isInteger(n)||n<1||n>5){show("Введи число от 1 до 5.");return}
+ if(n===secret){points+=5;show("Угадал! +5 XP 🎉")}
+ else{show("Не угадал! Число было "+secret)}
+}
+function reaction(){
+ document.getElementById("game").textContent="⚡ Реакция";
+ document.getElementById("content").innerHTML=
+ "<p>Нажми кнопку, когда будешь готов.</p><button id='react' onclick='begin()'>Начать</button>";
+ document.getElementById("result").textContent="";
+}
+function begin(){
+ let b=document.getElementById("react");
+ b.disabled=true;b.textContent="Жди...";
+ let delay=1000+Math.random()*3000;
+ setTimeout(()=>{
+ b.disabled=false;b.textContent="ЖМИ!";
+ started=Date.now();
+ b.onclick=()=>{
+ let ms=Date.now()-started;
+ points+=5;show("Твоя реакция: "+ms+" мс! +5 XP");
+ };
+ },delay);
+}
+function profile(){
+ document.getElementById("game").textContent="👤 Профиль";
+ document.getElementById("content").textContent="Твой игровой профиль";
+ show("Всего очков: "+points);
+}
+function show(t){
+ document.getElementById("result").textContent=t;
+ update();
+}
+function home(){
+ document.getElementById("game").textContent="Добро пожаловать!";
+ document.getElementById("content").textContent="Выбери игру выше 👆";
+ document.getElementById("result").textContent="";
+ update();
+}
+update();
+</script>
+</body>
+</html>
